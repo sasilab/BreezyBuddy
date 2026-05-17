@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.Python
+
+# uv lockfile is committed by convention, but uncomment if you don't want it
+# uv.lock
+
+# Environment
+.env
+*.env.local
+
+# User data — contains API keys!
+data/user_preferences.json
+data/*.json.tmp
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

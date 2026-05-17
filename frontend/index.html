@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#075e54" />
+  <title>BreezyBuddy</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%A4%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- App shell -->
+  <div id="app">
+    <!-- Header (WhatsApp-style) -->
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="avatar" aria-hidden="true">🌤️</div>
+        <div class="header-text">
+          <div class="header-title">BreezyBuddy</div>
+          <div class="header-subtitle" id="header-subtitle">your weather buddy</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="weather-pill" class="weather-pill" title="Current weather" aria-label="Current weather">…</button>
+        <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings">
+          <!-- gear -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.36.36.59.86.6 1.4Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat area -->
+    <main id="chat" class="chat" aria-live="polite"></main>
+
+    <!-- Typing indicator (hidden by default) -->
+    <div id="typing" class="typing hidden" aria-hidden="true">
+      <div class="bubble bot typing-bubble">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+
+    <!-- Input bar -->
+    <footer class="composer">
+      <input
+        id="composer-input"
+        type="text"
+        placeholder="Message BreezyBuddy…"
+        autocomplete="off"
+        aria-label="Type a message"
+      />
+      <button id="send-btn" class="send-btn" aria-label="Send">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Settings panel (slides from right) -->
+  <aside id="settings-panel" class="settings-panel" aria-hidden="true">
+    <div class="settings-header">
+      <button id="settings-close" class="icon-btn" aria-label="Close settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+      </button>
+      <h2>Settings</h2>
+    </div>
+
+    <div class="settings-body">
+      <!-- LLM Provider -->
+      <section class="settings-section">
+        <h3>🧠 LLM Provider</h3>
+        <label class="field">
+          <span>Provider</span>
+          <select id="set-provider">
+            <option value="openai">OpenAI</option>
+            <option value="groq">Groq</option>
+            <option value="gemini">Gemini</option>
+            <option value="claude">Claude</option>
+            <option value="ollama">Ollama</option>
+            <option value="lmstudio">LM Studio</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <input id="set-model" type="text" placeholder="e.g. llama-3.1-8b-instant" />
+        </label>
+        <label class="field">
+          <span>API key</span>
+          <div class="password-row">
+            <input id="set-apikey" type="password" placeholder="sk-…" autocomplete="off" />
+            <button id="toggle-apikey" type="button" class="link-btn">show</button>
+          </div>
+          <div class="api-key-help">
+            <div>🆓 <strong>Free option:</strong> Go to <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer">console.groq.com</a> → Sign up → API Keys → Create. Paste it here.</div>
+            <div>🏠 <strong>Local option:</strong> Install <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>, select Ollama as provider, no key needed.</div>
+          </div>
+          <p class="privacy-note api-key-warning">⚠️ Your key is stored locally in plain text (<code>data/user_preferences.json</code>). Don't share your project folder publicly.</p>
+        </label>
+        <label class="field" id="baseurl-field">
+          <span>Base URL <small>(local models)</small></span>
+          <input id="set-baseurl" type="text" placeholder="http://localhost:11434" />
+        </label>
+        <div id="test-conn-result" class="inline-status" aria-live="polite"></div>
+      </section>
+
+      <!-- Personality -->
+      <section class="settings-section">
+        <h3>🎭 Personality</h3>
+        <div class="personality-grid" id="personality-grid">
+          <!-- cards injected by settings.js -->
+        </div>
+      </section>
+
+      <!-- Language -->
+      <section class="settings-section">
+        <h3>🗣️ Language</h3>
+        <div class="radio-row" id="language-row">
+          <label><input type="radio" name="language" value="English"/> English</label>
+          <label><input type="radio" name="language" value="Tamil"/> Tamil</label>
+          <label><input type="radio" name="language" value="Tanglish"/> Tanglish</label>
+          <label><input type="radio" name="language" value="Mixed"/> Mixed</label>
+        </div>
+      </section>
+
+      <!-- Location -->
+      <section class="settings-section">
+        <h3>📍 Location</h3>
+        <button id="detect-loc-btn" class="primary-btn">Detect My Location</button>
+        <label class="field">
+          <span>Or enter city manually</span>
+          <div class="row">
+            <input id="set-city" type="text" placeholder="e.g. Chennai" />
+            <button id="city-save-btn" class="link-btn">Save</button>
+          </div>
+        </label>
+        <div id="loc-status" class="inline-status" aria-live="polite"></div>
+        <p class="privacy-note">📍 Your location is stored locally on your machine only (in <code>data/user_preferences.json</code>). It is never sent to external servers except the weather API (Open-Meteo) to fetch forecasts.</p>
+      </section>
+
+      <!-- Notifications -->
+      <section class="settings-section">
+        <h3>🔔 Notifications</h3>
+        <label class="switch-row">
+          <span>Enable nudges</span>
+          <input id="set-notif" type="checkbox" />
+        </label>
+        <label class="field">
+          <span>Check interval: <strong id="interval-value">15</strong> minutes</span>
+          <input id="set-interval" type="range" min="5" max="60" step="5" value="15" />
+        </label>
+        <label class="switch-row">
+          <span>🔕 Background Mode <small>— Minimize chat, just get nudges</small></span>
+          <input id="set-bgmode" type="checkbox" />
+        </label>
+        <button id="start-bg-btn" class="primary-btn bg-start-btn">▶ Start Background Mode</button>
+        <div id="notif-status" class="inline-status" aria-live="polite"></div>
+      </section>
+
+      <!-- Preferences -->
+      <section class="settings-section">
+        <h3>⭐ Preferences</h3>
+        <label class="field">
+          <span>Preferred walk time</span>
+          <select id="set-walktime">
+            <option value="morning">Morning</option>
+            <option value="afternoon">Afternoon</option>
+            <option value="evening">Evening</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Wake up time</span>
+          <input id="set-wakeup" type="time" />
+        </label>
+        <fieldset class="field">
+          <legend>Interests</legend>
+          <div class="checkbox-grid">
+            <label><input type="checkbox" name="interest" value="photography"/> 📸 Photography</label>
+            <label><input type="checkbox" name="interest" value="cycling"/> 🚴 Cycling</label>
+            <label><input type="checkbox" name="interest" value="running"/> 🏃 Running</label>
+            <label><input type="checkbox" name="interest" value="reading outdoors"/> 📖 Reading outdoors</label>
+            <label><input type="checkbox" name="interest" value="meditation"/> 🧘 Meditation</label>
+          </div>
+        </fieldset>
+      </section>
+    </div>
+
+    <div class="settings-footer">
+      <div id="save-status" class="save-indicator saved" aria-live="polite">✓ All changes saved</div>
+    </div>
+  </aside>
+
+  <div id="settings-overlay" class="settings-overlay hidden"></div>
+
+  <!-- Background-mode card. Hidden by default; shown when body.bg-mode
+       is set. Two buttons inside handle navigation explicitly. -->
+  <div id="floating-widget" class="floating-widget" role="region" aria-label="BreezyBuddy background mode">
+    <div class="fw-header">
+      <span class="fw-icon" aria-hidden="true">🌤️</span>
+      <span class="fw-title">BreezyBuddy is watching…</span>
+    </div>
+    <div class="fw-weather" id="fw-weather">Loading weather…</div>
+    <div class="fw-sunset" id="fw-sunset"></div>
+    <div class="fw-countdown" id="fw-countdown">Next check in: —</div>
+    <div class="fw-actions">
+      <button type="button" id="fw-open-chat" class="fw-btn fw-btn-primary">Open Chat</button>
+      <button type="button" id="fw-open-settings" class="fw-btn fw-btn-secondary">⚙️ Settings</button>
+    </div>
+  </div>
+
+  <!-- Scripts: load order matters -->
+  <script src="settings.js"></script>
+  <script src="notifications.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

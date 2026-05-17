@@ -1,0 +1,908 @@
+/* ====================================================================
+   BreezeBuddy — WhatsApp-inspired styling with a fresh weather twist.
+   No frameworks. Mobile-first.
+   ==================================================================== */
+
+:root {
+  --header-bg: #075e54;
+  --header-bg-2: #128c7e;
+  --accent: #25d366;
+  --accent-dark: #1ebe57;
+  --bg: #ece5dd;
+  --bg-pattern: rgba(255, 255, 255, 0.4);
+  --bubble-bot: #ffffff;
+  --bubble-user: #dcf8c6;
+  --text: #111b21;
+  --muted: #667781;
+  --danger: #d9534f;
+  --warning: #f0ad4e;
+  --success: #5cb85c;
+  --panel-bg: #f7f7f7;
+  --border: #e5e5ea;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  --radius: 10px;
+  --maxwidth: 900px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+          Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: var(--maxwidth);
+  margin: 0 auto;
+  background:
+    radial-gradient(circle at 20% 10%, var(--bg-pattern), transparent 40%),
+    radial-gradient(circle at 80% 70%, var(--bg-pattern), transparent 40%),
+    var(--bg);
+  position: relative;
+}
+
+/* ----- Header ----- */
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--header-bg);
+  color: #fff;
+  padding: 10px 14px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd54f, #4fc3f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.header-title { font-weight: 600; font-size: 17px; }
+.header-subtitle { font-size: 12px; opacity: 0.85; }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weather-pill {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.weather-pill:hover { background: rgba(255,255,255,0.25); }
+
+.icon-btn {
+  background: transparent;
+  color: #fff;
+  border: none;
+  padding: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.15); }
+
+/* ----- Chat area ----- */
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-behavior: smooth;
+}
+
+.message-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 78%;
+}
+.message-row.bot { align-self: flex-start; }
+.message-row.user { align-self: flex-end; align-items: flex-end; }
+
+.bubble {
+  padding: 8px 12px 6px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  line-height: 1.4;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.bubble.bot {
+  background: var(--bubble-bot);
+  border-top-left-radius: 2px;
+}
+.bubble.user {
+  background: var(--bubble-user);
+  border-top-right-radius: 2px;
+}
+.bubble.safety {
+  background: #fff3cd;
+  border: 1px solid #f0ad4e;
+}
+.bubble.error {
+  background: #fde2e2;
+  border: 1px solid #d9534f;
+}
+
+.bubble .meta {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 4px;
+  text-align: right;
+}
+
+.retry-btn {
+  display: inline-block;
+  margin-top: 6px;
+  background: transparent;
+  border: 1px solid var(--header-bg-2);
+  color: var(--header-bg-2);
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.retry-btn:hover { background: var(--header-bg-2); color: #fff; }
+
+/* ----- Typing indicator ----- */
+.typing {
+  padding: 0 14px 8px;
+  display: flex;
+}
+.typing-bubble {
+  padding: 12px 14px;
+  display: inline-flex;
+  gap: 4px;
+}
+.typing-bubble .dot {
+  width: 7px;
+  height: 7px;
+  background: var(--muted);
+  border-radius: 50%;
+  animation: blink 1.2s infinite ease-in-out;
+}
+.typing-bubble .dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-bubble .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+.hidden { display: none !important; }
+
+/* ----- Composer ----- */
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: #f0f0f0;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+}
+.composer input {
+  flex: 1;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 22px;
+  background: #fff;
+  font-size: 15px;
+  outline: none;
+  box-shadow: var(--shadow);
+}
+.send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.send-btn:hover { background: var(--accent-dark); }
+.send-btn:active { transform: scale(0.95); }
+
+/* ====================================================================
+   Settings panel
+   ==================================================================== */
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 250;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.settings-overlay.visible { opacity: 1; }
+
+.settings-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  max-width: 420px;
+  height: 100vh;
+  background: var(--panel-bg);
+  z-index: 260;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+}
+.settings-panel.open { transform: translateX(0); }
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--header-bg);
+  color: #fff;
+  padding: 14px;
+  flex-shrink: 0;
+}
+.settings-header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+}
+
+.settings-section {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.settings-section h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--header-bg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.field > span,
+.field > legend {
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 0;
+}
+.field input[type="text"],
+.field input[type="password"],
+.field input[type="time"],
+.field input[type="range"],
+.field select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  font-family: inherit;
+}
+.field input[type="range"] { padding: 0; }
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.password-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.password-row input { flex: 1; }
+
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 14px;
+}
+.radio-row label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.checkbox-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.personality-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.personality-card {
+  border: 1.5px solid var(--border);
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.personality-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.personality-card.selected {
+  border-color: var(--accent);
+  background: #e8f8ee;
+}
+.personality-card .pname {
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+}
+.personality-card .ppreview {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  font-family: inherit;
+}
+.primary-btn:hover { background: var(--accent-dark); }
+.primary-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+.link-btn {
+  background: transparent;
+  border: none;
+  color: var(--header-bg-2);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+}
+.link-btn:hover { text-decoration: underline; }
+
+.inline-status {
+  font-size: 12.5px;
+  margin-top: 8px;
+  min-height: 16px;
+}
+.inline-status.ok { color: var(--success); }
+.inline-status.err { color: var(--danger); }
+.inline-status.warn { color: var(--warning); }
+
+.field.invalid input { border-color: var(--danger); background: #fff4f4; }
+
+.privacy-note {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 0;
+  line-height: 1.4;
+}
+.privacy-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  background: rgba(0,0,0,0.05);
+  border-radius: 4px;
+}
+.privacy-note.api-key-warning {
+  color: #8a5a00;
+  background: #fff8e1;
+  border-left: 3px solid var(--warning);
+  padding: 6px 9px;
+  border-radius: 0 6px 6px 0;
+}
+.privacy-note.api-key-warning code {
+  background: rgba(0,0,0,0.06);
+}
+
+/* "How to get a key" help shown right under the API-key input. */
+.api-key-help {
+  margin: 8px 0 0;
+  padding: 8px 11px;
+  background: rgba(18, 140, 126, 0.06);
+  border-left: 3px solid var(--header-bg-2);
+  border-radius: 0 6px 6px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.api-key-help > div + div { margin-top: 4px; }
+.api-key-help strong { font-weight: 600; }
+.api-key-help a {
+  color: var(--header-bg-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.api-key-help a:hover { color: var(--accent-dark); }
+
+/* In-chat permission-request banner, shown once after the first agent reply. */
+.permission-banner {
+  background: #fffbea;
+  border: 1px solid #f0ad4e;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.permission-banner .banner-text {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.permission-banner .banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.banner-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+.banner-btn-primary {
+  background: var(--header-bg-2);
+  color: #fff;
+  border-color: var(--header-bg-2);
+}
+.banner-btn-primary:hover {
+  background: var(--header-bg);
+  border-color: var(--header-bg);
+}
+.banner-btn-dismiss {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+.banner-btn-dismiss:hover {
+  background: #f0f0f0;
+  color: var(--text);
+}
+.permission-banner.permission-banner-resolved {
+  background: #e8f8ee;
+  border-color: var(--success);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ====================================================================
+   Background Mode: full chat collapses to a floating pill in the corner
+   ==================================================================== */
+
+.bg-start-btn {
+  margin-top: 6px;
+  background: var(--header-bg);
+}
+.bg-start-btn:hover { background: var(--header-bg-2); }
+
+/* When the body has .bg-mode set, hide the chat shell and show the card. */
+body.bg-mode #app { display: none; }
+
+/* Full-page background image for Background Mode.
+   NOTE: the `background-image` URL is NOT set here — it's applied inline
+   by app.js::enterBackgroundMode() so the ~9MB GIF only downloads when
+   the user actually opts in (not on every page load). If the asset is
+   missing entirely, the body's `--bg` colour shows through.
+   The ::before pseudo-element lays a soft white wash on top so the
+   frosted card stays readable on busy backgrounds. */
+body.bg-mode {
+  /* `contain` shows the full illustration without cropping. The matching
+     beige fills the letterbox bars so the seams disappear into the art. */
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: #f0e6d3;
+}
+body.bg-mode::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;       /* let the card + toast receive clicks */
+  z-index: 0;
+}
+
+/* Frosted-glass card, centered on the page. Hidden in normal mode. */
+.floating-widget {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 16px;
+  padding: 22px 26px;
+  display: none;            /* shown via body.bg-mode */
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+  min-width: 280px;
+  max-width: min(92vw, 380px);
+  z-index: 200;
+  font-family: inherit;
+  color: var(--text);
+  animation: fw-in 0.32s ease-out;
+}
+body.bg-mode .floating-widget { display: flex; }
+
+.floating-widget.flash {
+  animation: fw-flash 1.2s ease-out 1;
+}
+@keyframes fw-flash {
+  0%, 100% { box-shadow: 0 14px 44px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08); }
+  30%      { box-shadow: 0 0 0 6px rgba(37, 211, 102, 0.45),
+                         0 14px 44px rgba(0,0,0,0.18); }
+}
+@keyframes fw-in {
+  from { transform: translate(-50%, -50%) scale(0.92); opacity: 0; }
+  to   { transform: translate(-50%, -50%) scale(1);    opacity: 1; }
+}
+
+.fw-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fw-icon {
+  flex-shrink: 0;
+  font-size: 22px;
+  background: linear-gradient(135deg, #ffd54f, #4fc3f7);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fw-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.fw-weather {
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.fw-sunset {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.fw-countdown {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--header-bg-2);
+  margin-top: 4px;
+}
+.fw-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.fw-btn {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  border: 1.5px solid;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.fw-btn:active { transform: scale(0.97); }
+.fw-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.fw-btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.fw-btn-secondary {
+  background: transparent;
+  border-color: var(--header-bg-2);
+  color: var(--header-bg-2);
+}
+.fw-btn-secondary:hover { background: var(--header-bg-2); color: #fff; }
+
+/* ====================================================================
+   Nudge toast — slides in from the top of the page in Background Mode
+   ==================================================================== */
+
+.notif-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translate(-50%, -160%);
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  padding: 12px 16px 12px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  z-index: 300;
+  max-width: min(92vw, 440px);
+  font-family: inherit;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 0.3s ease;
+}
+.notif-toast.visible { transform: translate(-50%, 0); }
+.notif-toast.fade-out { opacity: 0; }
+
+.notif-toast .toast-icon {
+  flex-shrink: 0;
+  font-size: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd54f, #4fc3f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notif-toast .toast-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.notif-toast .toast-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--header-bg);
+  letter-spacing: 0.01em;
+}
+.notif-toast .toast-text {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* On small phones, give the card a little more room. */
+@media (max-width: 480px) {
+  .floating-widget {
+    padding: 18px 20px;
+    min-width: 0;
+    width: min(92vw, 380px);
+  }
+}
+
+.settings-footer {
+  margin-top: 10px;
+}
+
+/* ====================================================================
+   Mobile
+   ==================================================================== */
+@media (max-width: 600px) {
+  .header-subtitle { display: none; }
+  .weather-pill { max-width: 110px; font-size: 12px; padding: 5px 9px; }
+  .bubble { font-size: 14.5px; }
+  .personality-grid { grid-template-columns: 1fr; }
+  .checkbox-grid { grid-template-columns: 1fr; }
+}
+
+/* Tablet+: a little more breathing room */
+@media (min-width: 900px) {
+  #app {
+    height: 100vh;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+}
+
+/* ====================================================================
+   Welcome message — inline link + action button row
+   ==================================================================== */
+
+/* Clickable inline pill that lives inside a chat bubble's text. */
+.inline-link {
+  display: inline-block;
+  background: rgba(18, 140, 126, 0.1);
+  border: 1px solid var(--header-bg-2);
+  color: var(--header-bg-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 1px 8px;
+  border-radius: 6px;
+  margin: 0 1px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.inline-link:hover {
+  background: var(--header-bg-2);
+  color: #fff;
+}
+
+/* Pill button shown below a chat message (e.g. "⚙️ Open Settings"). */
+.chat-action-row {
+  align-self: flex-start;
+  margin: 2px 0 4px 4px;
+  display: flex;
+  gap: 8px;
+}
+.chat-action-btn {
+  background: #fff;
+  border: 1.5px solid var(--header-bg-2);
+  color: var(--header-bg-2);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.chat-action-btn:hover { background: var(--header-bg-2); color: #fff; }
+.chat-action-btn:active { transform: scale(0.97); }
+
+/* ====================================================================
+   Auto-save feedback
+   ==================================================================== */
+
+/* Per-field toast — pinned to the upper-right of the changed field. */
+.field,
+.switch-row,
+.radio-row,
+.checkbox-grid,
+.personality-grid,
+.settings-section { position: relative; }
+
+.field-toast {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 2;
+  animation: fade-in 0.18s ease;
+}
+.field-toast-ok  { background: #e8f8ee; color: var(--success); }
+.field-toast-err { background: #fde2e2; color: var(--danger); }
+.field-toast.fade-out { opacity: 0; transition: opacity 0.3s ease; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Pinned "✓ All changes saved" pill — sibling of settings-body so it
+   never scrolls out of view. */
+.settings-footer {
+  flex-shrink: 0;
+  padding: 12px 16px 14px;
+  background: var(--panel-bg);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.save-indicator {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #e8f8ee;
+  color: var(--success);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  pointer-events: auto;
+}
+.save-indicator.saving { background: #e3f2fd; color: var(--header-bg-2); }
+.save-indicator.error  { background: #fde2e2; color: var(--danger); }
+
+/* Inline mini-spinner used by the connection test and "Saving…" pill. */
+.spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgba(0,0,0,0.15);
+  border-top-color: var(--header-bg-2);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: -1px;
+  margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Location section pulse — draws attention when no coords are saved. */
+.settings-section.needs-attention {
+  animation: pulse-attention 2.4s ease-in-out infinite;
+}
+@keyframes pulse-attention {
+  0%, 100% { box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  50%      { box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.45), 0 1px 2px rgba(0,0,0,0.05); }
+}
